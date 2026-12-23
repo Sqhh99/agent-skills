@@ -1,12 +1,12 @@
 # Agent Skills (`agents/`)
 
-This directory provides a **project-agnostic, stack-agnostic, and agent-agnostic** set of
-workflow skills kept at the repository root so it can be inspected, versioned, and copied
-directly into any repository.
+The private `agent-skills` repository provides **project-agnostic, stack-agnostic, and
+agent-agnostic** workflow skills. Its root contains this README and `skills/`.
+The examples below use `agents/` as the host project's skill directory.
 
 All repository-specific facts—architecture, build/test commands, coding conventions,
-release manifests, and record overrides—live outside this directory in
-[`AGENTS.md`](../AGENTS.md) so `agents/` stays portable.
+release manifests, and record overrides—belong in the host's root `AGENTS.md`
+so `agents/` stays portable.
 
 ---
 
@@ -22,7 +22,7 @@ files, etc.). To prevent conflicting instructions:
    or override rules from `AGENTS.md`.
 3. **Resolve precedence in this order:**
    1. Explicit instructions in the user's current request
-   2. Repository [`AGENTS.md`](../AGENTS.md) (project rules, commands, and overrides)
+   2. Host `AGENTS.md` (project rules, commands, and overrides)
    3. Tool-specific adapter file (e.g., `CLAUDE.md`, only for non-conflicting tool hints)
    4. Portable skills under `agents/skills/` (default workflows and templates)
 
@@ -91,15 +91,62 @@ Substantive & complex path (Tier 2–3):
 
 ## Adopting `agents/` in another repository
 
-1. Copy `agents/` to the target repository root without modifying the skill files for
-   repo-specific details.
-2. Add or update `AGENTS.md` at the repository root with:
+Set `SKILLS_URL` to the private repository's SSH URL in your shell. The examples
+use its `main` branch. Choose the workflow based on who can read the host.
+
+### Private hosts with the same access
+
+Use a subtree only if the host will stay private and everyone with access is
+authorized to read the skills. Start at the host root with a clean working tree and an
+unused `agents/` path. If it already exists, stop and inspect it. Never overwrite it.
+
+```sh
+# First import
+git subtree add --prefix=agents "$SKILLS_URL" main --squash
+
+# Later updates, from a clean working tree
+git subtree pull --prefix=agents "$SKILLS_URL" main --squash
+```
+
+`--prefix` sets the destination. The repository root maps directly to
+`agents/README.md` and `agents/skills/` without an extra directory named after
+the repository. Use `.agents/` only if the host requires it. Change both prefixes
+and all host references together, including the paths in the hook below.
+
+### Local use for public or more widely shared hosts
+
+**Never commit private skills to a host that is or may become public.** A subtree
+stores the files in plain text. A hidden directory and `--squash` offer no
+confidentiality. Ignoring or deleting files later, including the README, cannot
+undo publication.
+
+Keep a private clone outside every host worktree. Before cloning, confirm the
+destination is unused and review the host's tracked paths and local history.
+
+```sh
+# From the host root
+git worktree list
+git ls-files -- agents .agents
+git log --all --full-history --oneline -- agents .agents
+
+# Only if this path is outside all host worktrees and build inputs
+git clone --branch main "$SKILLS_URL" "$HOME/.local/share/agents"
+```
+
+Investigate any matches for private content before publishing. Point your agent's
+local settings at the clone's `README.md` and `skills/` using absolute paths.
+Keep the hook below local. Exclude the clone from build contexts and packages,
+then inspect staged changes and release archives for private files before sharing.
+
+### Configure the host
+
+1. Add or update the private host's root `AGENTS.md` with:
    - Project structure, module/layer boundaries, and coding conventions
    - Build, test (full and single-test), lint/format, and packaging commands
    - Any repository-specific workflow thresholds, record rules, PR checklist additions,
      version manifest paths, and enabled release channels
    - A short pointer table to `agents/README.md` and `agents/skills/*/SKILL.md`
-3. If your team uses an agent that reads a separate entry file (such as `CLAUDE.md`),
+2. If your team uses an agent that reads a separate entry file (such as `CLAUDE.md`),
    keep it as a thin pointer to `AGENTS.md` instead of copying rules into both files.
 
 ### Minimal `AGENTS.md` hook snippet
