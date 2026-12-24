@@ -1,6 +1,6 @@
 # Agent Skills (`agents/`)
 
-The private `agent-skills` repository provides **project-agnostic, stack-agnostic, and
+The `agent-skills` repository provides **project-agnostic, stack-agnostic, and
 agent-agnostic** workflow skills. Its root contains this README and `skills/`.
 The examples below use `agents/` as the host project's skill directory.
 
@@ -91,56 +91,38 @@ Substantive & complex path (Tier 2–3):
 
 ## Adopting `agents/` in another repository
 
-Set `SKILLS_URL` to the private repository's SSH URL in your shell. The examples
-use its `main` branch. Choose the workflow based on who can read the host.
+### Option 1: Vendor into the host via `git subtree` (recommended)
 
-### Private hosts with the same access
-
-Use a subtree only if the host will stay private and everyone with access is
-authorized to read the skills. Start at the host root with a clean working tree and an
-unused `agents/` path. If it already exists, stop and inspect it. Never overwrite it.
+Start at the host root with a clean working tree and an unused `agents/` path
+(if `agents/` already exists, inspect and remove it in a prior commit before
+importing).
 
 ```sh
 # First import
-git subtree add --prefix=agents "$SKILLS_URL" main --squash
+git subtree add --prefix=agents https://github.com/Sqhh99/agent-skills.git main --squash
 
 # Later updates, from a clean working tree
-git subtree pull --prefix=agents "$SKILLS_URL" main --squash
+git subtree pull --prefix=agents https://github.com/Sqhh99/agent-skills.git main --squash
 ```
 
 `--prefix` sets the destination. The repository root maps directly to
 `agents/README.md` and `agents/skills/` without an extra directory named after
-the repository. Use `.agents/` only if the host requires it. Change both prefixes
-and all host references together, including the paths in the hook below.
+the repository. Use `.agents/` only if the host requires it, and update all
+host references—including the hook snippet below—to match.
 
-### Local use for public or more widely shared hosts
+### Option 2: Shared local clone (without vendoring)
 
-**Never commit private skills to a host that is or may become public.** A subtree
-stores the files in plain text. A hidden directory and `--squash` offer no
-confidentiality. Ignoring or deleting files later, including the README, cannot
-undo publication.
-
-Keep a private clone outside every host worktree. Before cloning, confirm the
-destination is unused and review the host's tracked paths and local history.
+If you prefer to share a single checkout across multiple repositories without
+committing `agents/` into each host, clone outside your project worktrees and
+reference its absolute path from your agent's global settings:
 
 ```sh
-# From the host root
-git worktree list
-git ls-files -- agents .agents
-git log --all --full-history --oneline -- agents .agents
-
-# Only if this path is outside all host worktrees and build inputs
-git clone --branch main "$SKILLS_URL" "$HOME/.local/share/agents"
+git clone --branch main https://github.com/Sqhh99/agent-skills.git "$HOME/.local/share/agent-skills"
 ```
-
-Investigate any matches for private content before publishing. Point your agent's
-local settings at the clone's `README.md` and `skills/` using absolute paths.
-Keep the hook below local. Exclude the clone from build contexts and packages,
-then inspect staged changes and release archives for private files before sharing.
 
 ### Configure the host
 
-1. Add or update the private host's root `AGENTS.md` with:
+1. Add or update the host's root `AGENTS.md` with:
    - Project structure, module/layer boundaries, and coding conventions
    - Build, test (full and single-test), lint/format, and packaging commands
    - Any repository-specific workflow thresholds, record rules, PR checklist additions,
