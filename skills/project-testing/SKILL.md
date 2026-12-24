@@ -28,7 +28,7 @@ edits, comprehensive for high-risk or cross-cutting work:
 | --- | --- |
 | **Docs, comments, or agent-doc edits only** | Fast sanity checks (`git diff --check`, link/syntax/lint check if available). Skip full compilation unless build/test scripts are affected. |
 | **Small, localized code fix (Tier 1)** | Targeted unit/module tests covering the changed component + any fast static check relevant to the change. |
-| **Feature, cross-module refactor, UI, or build change (Tier 2)** | Full relevant test suite, static/lint/layering/i18n checks, and targeted integration or UI smoke checks. |
+| **Feature, cross-module refactor, UI, or build change (Tier 2)** | Full relevant test suite, static/lint/layering/i18n checks, and targeted integration or UI smoke checks (capture sanitized screenshots when visuals clarify PR review; see `project-records`). |
 | **Parser, persistence, protocol, plugin/ABI, packaging, or release change (Tier 3)** | Full test suite including malformed-input/round-trip tests, integration/module-loading tests, reference-reader or contract checks, and packaging/extracted-artifact verification when applicable. |
 
 ---

@@ -139,6 +139,17 @@ Issue/Discussion reference (follow repo rules on closing keywords) or concise pr
 ## What changed
 User-visible and developer-visible behavior changes. Do not just paste a file list.
 
+## Screenshots *(optional — remove this section if there is no visual change)*
+Include focused or annotated screenshots when visuals clarify the change better than prose
+(UI/layout changes, visual bug fixes, rendered output, or multi-step UI state). Use
+Before/After tables for visual fixes, or `<img src="..." width="760" alt="...">` with a
+short caption explaining what to look for. State honestly if synthetic data was used or
+which states/platforms could not be captured.
+
+| Before | After |
+| --- | --- |
+| <img src="<url>" width="380" alt="Before: <what is wrong>"> | <img src="<url>" width="380" alt="After: <what changed>"> |
+
 ## Type of change
 - [ ] Bug fix
 - [ ] New feature
@@ -157,11 +168,74 @@ Leave any unrun box unchecked and state why, and who needs to run it before merg
 
 ## Checklist
 - [ ] Verified scope boundaries and open items are documented
-- [ ] Project-specific checks from `AGENTS.md` (i18n, UI screenshots, etc.)
+- [ ] Screenshots are sanitized (no secrets, tokens, PII, or private paths) — or N/A
+- [ ] Project-specific checks from `AGENTS.md` (i18n, UI checks, etc.)
 - [ ] AI disclosure: No / Yes (state which parts and how they were verified)
 ```
 
 Keep the PR body and this file aligned.
+
+### Optional PR screenshots (static images only)
+
+Screenshots are an **optional, high-signal aid**, not a mandatory checkbox for every PR.
+
+- **When to include vs. omit:**
+  - **Include** for UI/style/layout changes, visual bug fixes (Before/After), rendered
+    charts/diagrams/exports, or subtle visual issues where an annotated screenshot (boxes,
+    arrows, callouts) communicates faster than prose.
+  - **Omit the entire `## Screenshots` section** for non-visual changes (pure backend logic,
+    refactors, docs-only edits, dependency bumps).
+  - Prefer text-based diagrams (e.g., Mermaid) over bitmap images for architecture or
+    control-flow explanations.
+- **Static screenshots only — no videos in Git:** Do **not** commit videos or large screen
+  recordings into the repository. Keep screenshots focused (crop to the relevant area),
+  compressed (`PNG`, `WebP`, or `JPEG`), lightweight (ideally ≤ 500 KB per image), and
+  limited to the few frames reviewers actually need.
+- **Sanitization & honesty:** Never expose real API keys, tokens, accounts, user PII,
+  internal hostnames, or sensitive local paths. Use synthetic/fixture data when possible,
+  and state plainly if any visual state, viewport, or platform could not be captured.
+- **Formatting in PR bodies:** Use `<img src="..." width="760" alt="...">` (or a 2-column
+  Before/After table) so high-DPI screenshots stay readable instead of filling the whole
+  screen, paired with a concise caption stating what the image proves.
+
+#### Hosting & publishing strategy (priority order)
+
+Never commit unapproved binary images into code branches. Follow the first applicable
+option below:
+
+1. **Host override in `AGENTS.md`:** Use the repository's configured strategy first
+   (custom upload script/object storage, platform upload API such as GitLab's project
+   uploads, an orphan asset branch, or an explicitly allowed in-repo directory).
+2. **Dedicated single-commit orphan branch (recommended pure-Git automation for CLI
+   agents, e.g., `pr-assets`, when enabled in `AGENTS.md`, already present on the remote,
+   or approved by the user):**
+   - Keeps `main` and feature branches completely free of binary bloat.
+   - Store screenshots under `pr-<n>/<short-sha>/` (or `<YYYY-MM-DD-topic>/`), replacing
+     older screenshots for the same PR. Repositories that only need review-time previews
+     may also prune directories of closed/merged PRs on each publish; skip pruning closed
+     PRs if permanent post-merge history is desired.
+   - Rebuild the branch as a single `--orphan` commit and push with `--force-with-lease`
+     so historical binary revisions do not accumulate.
+   - Reference images with the Git host's authenticated web blob URL rather than an
+     unauthenticated raw host (e.g., on GitHub use
+     `https://github.com/<owner>/<repo>/blob/<branch>/<path>?raw=true`, not
+     `raw.githubusercontent.com`), so images render reliably on **both public and private**
+     repositories without expiring raw tokens.
+3. **Platform attachment upload (when available):** If the Git host provides an upload API
+   or the agent has an authenticated browser session for the PR page, upload screenshots
+   there and embed the returned attachment URLs (and optionally mirror them in the PR
+   record).
+4. **Local handoff fallback (default for unconfigured CLI-only runs):** Save prepared or
+   annotated screenshots to an untracked local path (never staged), place clear
+   `<!-- Attach screenshot: <caption/purpose> (<local-path>) -->` placeholders in the PR
+   body, and provide the file paths in chat so the user can drag-and-drop them in the PR
+   UI.
+5. **In-repo directory (only when explicitly enabled in `AGENTS.md`):** Place compressed
+   screenshots in the configured directory (e.g.,
+   `docs/pull-requests/assets/<YYYY-MM-DD-topic>/`). Use relative links inside
+   `docs/pull-requests/*.md`, and convert image links in the hosted PR body to commit-SHA
+   blob URLs (`.../blob/<commit-sha>/...?raw=true`) since hosted PR descriptions do not
+   resolve relative repository paths.
 
 ---
 
