@@ -99,8 +99,8 @@ high-risk migrations.*
    or configuration keys, update the corresponding specs, reference readers, or user docs
    in the same change.
 8. **Respect commit hygiene.** Follow the repository's commit message format (e.g.,
-   Conventional Commits) and never stage build outputs, local secrets, or machine-specific
-   paths.
+   Conventional Commits) and never stage build outputs, unapproved binary media (such as
+   videos or temporary screenshots), local secrets, or machine-specific paths.
 
 ---
 

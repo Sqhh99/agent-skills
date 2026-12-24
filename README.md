@@ -126,7 +126,7 @@ git clone --branch main https://github.com/Sqhh99/agent-skills.git "$HOME/.local
    - Project structure, module/layer boundaries, and coding conventions
    - Build, test (full and single-test), lint/format, and packaging commands
    - Any repository-specific workflow thresholds, record rules, PR checklist additions,
-     version manifest paths, and enabled release channels
+     PR screenshot hosting policy, version manifest paths, and enabled release channels
    - A short pointer table to `agents/README.md` and `agents/skills/*/SKILL.md`
 2. If your team uses an agent that reads a separate entry file (such as `CLAUDE.md`),
    keep it as a thin pointer to `AGENTS.md` instead of copying rules into both files.
@@ -151,5 +151,6 @@ rigor model in [`agents/README.md`](agents/README.md) and load skills from
 ### Project overrides
 - Version manifests: `<e.g. package.json / Cargo.toml / CMakeLists.txt>`
 - Release channels: `<e.g. stable only | stable + preview>`
+- PR screenshot hosting: `<e.g. orphan branch (pr-assets) | upload script | PR UI drag-and-drop | docs/pull-requests/assets/>`
 - Additional record rules: `<none, or specific repo exemptions/requirements>`
 ```
