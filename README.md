@@ -1,8 +1,9 @@
 # Agent Skills (`agents/`)
 
 The `agent-skills` repository provides **project-agnostic, stack-agnostic, and
-agent-agnostic** workflow skills. Its root contains this README and `skills/`.
-The examples below use `agents/` as the host project's skill directory.
+agent-agnostic** workflow skills and always-on rules. Its root contains this README,
+[`RULES.md`](RULES.md), and `skills/`. The examples below use `agents/` as the host
+project's skill directory.
 
 All repository-specific facts—architecture, build/test commands, coding conventions,
 release manifests, and record overrides—belong in the host's root `AGENTS.md`
@@ -17,14 +18,15 @@ files, etc.). To prevent conflicting instructions:
 
 1. **Keep one canonical repository guide: `AGENTS.md`.** Put all project-specific rules,
    commands, and skill overrides there.
-2. **Keep tool-specific files thin.** Adapter files such as `CLAUDE.md` should point to
-   `AGENTS.md` (or import it) and hold only genuinely tool-specific notes—never duplicate
-   or override rules from `AGENTS.md`.
+2. **Keep tool-specific files thin.** Adapter files such as `CLAUDE.md` should import
+   `AGENTS.md` (e.g., `@AGENTS.md` for Claude Code; see [`RULES.md`](RULES.md)) and hold
+   only genuinely tool-specific notes—never duplicate or override rules from `AGENTS.md`.
 3. **Resolve precedence in this order:**
    1. Explicit instructions in the user's current request
    2. Host `AGENTS.md` (project rules, commands, and overrides)
    3. Tool-specific adapter file (e.g., `CLAUDE.md`, only for non-conflicting tool hints)
-   4. Portable skills under `agents/skills/` (default workflows and templates)
+   4. Portable always-on rules in `agents/RULES.md`
+   5. Portable skills under `agents/skills/` (on-demand workflows and templates)
 
 ---
 
@@ -106,8 +108,8 @@ git subtree pull --prefix=agents https://github.com/Sqhh99/agent-skills.git main
 ```
 
 `--prefix` sets the destination. The repository root maps directly to
-`agents/README.md` and `agents/skills/` without an extra directory named after
-the repository. Use `.agents/` only if the host requires it, and update all
+`agents/README.md`, `agents/RULES.md`, and `agents/skills/` without an extra directory
+named after the repository. Use `.agents/` only if the host requires it, and update all
 host references—including the hook snippet below—to match.
 
 ### Option 2: Shared local clone (without vendoring)
@@ -127,18 +129,20 @@ git clone --branch main https://github.com/Sqhh99/agent-skills.git "$HOME/.local
    - Build, test (full and single-test), lint/format, and packaging commands
    - Any repository-specific workflow thresholds, record rules, PR checklist additions,
      PR screenshot hosting policy, version manifest paths, and enabled release channels
-   - A short pointer table to `agents/README.md` and `agents/skills/*/SKILL.md`
+   - A short pointer table to `agents/README.md`, `agents/RULES.md`, and
+     `agents/skills/*/SKILL.md`
 2. If your team uses an agent that reads a separate entry file (such as `CLAUDE.md`),
-   keep it as a thin pointer to `AGENTS.md` instead of copying rules into both files.
+   keep it as a thin import/pointer to `AGENTS.md` (for Claude Code, put `@AGENTS.md` in
+   `CLAUDE.md`) instead of copying rules into both files.
 
 ### Minimal `AGENTS.md` hook snippet
 
 ```markdown
 ## Agent workflow and skills
 
-`AGENTS.md` is the single source of truth for repository rules. Follow the proportional
-rigor model in [`agents/README.md`](agents/README.md) and load skills from
-`agents/skills/` as needed:
+`AGENTS.md` is the single source of truth for repository rules. Follow the always-on rules
+in [`agents/RULES.md`](agents/RULES.md) and the proportional rigor model in
+[`agents/README.md`](agents/README.md), and load skills from `agents/skills/` as needed:
 
 - Development: `agents/skills/project-dev/SKILL.md`
 - Testing & verification: `agents/skills/project-testing/SKILL.md`
@@ -153,4 +157,10 @@ rigor model in [`agents/README.md`](agents/README.md) and load skills from
 - Release channels: `<e.g. stable only | stable + preview>`
 - PR screenshot hosting: `<e.g. orphan branch (pr-assets) | upload script | PR UI drag-and-drop | docs/pull-requests/assets/>`
 - Additional record rules: `<none, or specific repo exemptions/requirements>`
+```
+
+### Minimal `CLAUDE.md` wrapper (when using Claude Code)
+
+```markdown
+@AGENTS.md
 ```
