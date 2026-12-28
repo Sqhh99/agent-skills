@@ -86,9 +86,10 @@ high-risk migrations.*
    briefly instead of silently expanding the diff.
 3. **Respect architectural boundaries.** Fix layering, visibility, or dependency violations
    by placing code in the right layer—never by weakening or bypassing enforcement checks.
-4. **Fix root causes, not symptoms.** For bug fixes, trace the concrete failure mechanism
-   first. Do not mask failures with broad error swallowing, arbitrary retries, or weakened
-   assertions.
+4. **Fix root causes, not symptoms.** For non-obvious bugs, follow
+   [`project-debug`](../project-debug/SKILL.md) to reproduce and trace the failure
+   mechanism first. Do not mask failures with broad error swallowing, arbitrary retries,
+   or weakened assertions.
 5. **Treat external and persisted inputs as untrusted.** Validate sizes, offsets, types,
    ranges, encodings, paths, and schemas before allocating memory, deserializing, or
    mutating state.
@@ -98,9 +99,9 @@ high-risk migrations.*
 7. **Keep contracts and docs in sync.** When changing public APIs, file formats, CLI flags,
    or configuration keys, update the corresponding specs, reference readers, or user docs
    in the same change.
-8. **Respect commit hygiene.** Follow the repository's commit message format (e.g.,
-   Conventional Commits) and never stage build outputs, unapproved binary media (such as
-   videos or temporary screenshots), local secrets, or machine-specific paths.
+8. **Respect commit hygiene.** Follow [`RULES.md`](../../RULES.md) and the repository's
+   commit message format (e.g., Conventional Commits); never stage build outputs,
+   unapproved binary media, local secrets, or machine-specific paths.
 
 ---
 
