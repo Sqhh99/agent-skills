@@ -215,7 +215,9 @@ option below:
      may also prune directories of closed/merged PRs on each publish; skip pruning closed
      PRs if permanent post-merge history is desired.
    - Rebuild the branch as a single `--orphan` commit and push with `--force-with-lease`
-     so historical binary revisions do not accumulate.
+     so historical binary revisions do not accumulate. You can automate this safely (in
+     an isolated temp directory, without touching the working tree) with
+     `agents/scripts/publish-pr-screenshots.sh --pr <number|slug> <img1.png> ...`.
    - Reference images with the Git host's authenticated web blob URL rather than an
      unauthenticated raw host (e.g., on GitHub use
      `https://github.com/<owner>/<repo>/blob/<branch>/<path>?raw=true`, not

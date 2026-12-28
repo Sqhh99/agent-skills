@@ -1,9 +1,9 @@
 # Agent Skills (`agents/`)
 
 The `agent-skills` repository provides **project-agnostic, stack-agnostic, and
-agent-agnostic** workflow skills and always-on rules. Its root contains this README,
-[`RULES.md`](RULES.md), and `skills/`. The examples below use `agents/` as the host
-project's skill directory.
+agent-agnostic** workflow skills, always-on rules, starter templates, and helper scripts.
+Its root contains this README, [`RULES.md`](RULES.md), `skills/`, `templates/`, and
+`scripts/`. The examples below use `agents/` as the host project's skill directory.
 
 All repository-specific facts—architecture, build/test commands, coding conventions,
 release manifests, and record overrides—belong in the host's root `AGENTS.md`
@@ -54,12 +54,14 @@ Load a skill only when the request enters its domain.
 | Skill | File | Use when | Skip when |
 | --- | --- | --- | --- |
 | **project-dev** | [skills/project-dev/SKILL.md](skills/project-dev/SKILL.md) | Implementing features, bug fixes, or refactors at any tier | Pure read-only Q&A or review |
+| **project-debug** | [skills/project-debug/SKILL.md](skills/project-debug/SKILL.md) | Diagnosing non-obvious bugs, race conditions, cross-platform/CI failures, packaging defects, or soundness issues | Obvious typos or trivial fixes whose root cause is clear from the diff |
 | **project-testing** | [skills/project-testing/SKILL.md](skills/project-testing/SKILL.md) | Designing tests, selecting verification commands, or reporting check results | No behavior or verification claim is involved |
 | **project-review** | [skills/project-review/SKILL.md](skills/project-review/SKILL.md) | Reviewing code, diffs, PRs, or milestone release readiness | Straightforward implementation with no review requested |
 | **project-task** | [skills/project-task/SKILL.md](skills/project-task/SKILL.md) | Creating a tracker for multi-PR phased initiatives, or updating an existing active `docs/tasks/` entry when any change advances or completes it | Standalone single-PR changes (even multi-session or high-risk) and daily fixes (Tier 1) not linked to an existing `docs/tasks/` tracker |
 | **project-records** | [skills/project-records/SKILL.md](skills/project-records/SKILL.md) | Writing durable records (PR records, work logs, plans, ADRs, formal reviews, investigations, benchmarks) | Tier 0 read-only requests and Tier 1 lightweight edits |
 | **project-release** | [skills/project-release/SKILL.md](skills/project-release/SKILL.md) | Preparing versioned releases, release notes (`docs/releases/`), or preview builds | Regular feature or bug-fix work |
 | **project-handoff** | [skills/project-handoff/SKILL.md](skills/project-handoff/SKILL.md) | Pausing unfinished work, switching agents/sessions, or resuming in a workspace with prior state | Ordinary single-session tasks that finish cleanly with no handoff |
+| **project-adopt** | [skills/project-adopt/SKILL.md](skills/project-adopt/SKILL.md) | Onboarding a new host repo onto `agents/`, pulling `agent-skills` updates, or auditing/deduplicating `AGENTS.md` and `CLAUDE.md` | Ordinary feature, bug-fix, or review work |
 
 ---
 
@@ -74,7 +76,7 @@ Substantive & complex path (Tier 2–3):
   project-task (Tier 3 multi-PR tracker: docs/tasks/)
        │
        ▼
-  project-dev ──▶ optional plan / ADR (project-records)
+  project-dev (or project-debug) ──▶ optional plan / ADR / investigation (project-records)
        │
        ▼
   project-testing (targeted → full gates, honest reporting)
@@ -108,9 +110,14 @@ git subtree pull --prefix=agents https://github.com/Sqhh99/agent-skills.git main
 ```
 
 `--prefix` sets the destination. The repository root maps directly to
-`agents/README.md`, `agents/RULES.md`, and `agents/skills/` without an extra directory
-named after the repository. Use `.agents/` only if the host requires it, and update all
-host references—including the hook snippet below—to match.
+`agents/README.md`, `agents/RULES.md`, `agents/skills/`, `agents/templates/`, and
+`agents/scripts/` without an extra directory named after the repository. Use `.agents/`
+only if the host requires it, and update all host references—including the hook snippet
+below—to match.
+
+After importing or pulling updates, run the checklist in
+[`skills/project-adopt/SKILL.md`](skills/project-adopt/SKILL.md) to align the host's
+`AGENTS.md`, thin out any duplicated `CLAUDE.md`, and sync `.github/pull_request_template.md`.
 
 ### Option 2: Shared local clone (without vendoring)
 
@@ -135,6 +142,16 @@ git clone --branch main https://github.com/Sqhh99/agent-skills.git "$HOME/.local
    keep it as a thin import/pointer to `AGENTS.md` (for Claude Code, put `@AGENTS.md` in
    `CLAUDE.md`) instead of copying rules into both files.
 
+### Templates & helper scripts
+
+- **Starter templates (`templates/`):**
+  - [`templates/AGENTS.md.template`](templates/AGENTS.md.template) — host root `AGENTS.md` skeleton
+  - [`templates/CLAUDE.md.template`](templates/CLAUDE.md.template) — minimal `@AGENTS.md` wrapper for Claude Code
+  - [`templates/pull_request_template.md`](templates/pull_request_template.md) — PR template aligned with `project-records` (including optional `## Screenshots`)
+- **Helper scripts (`scripts/`):**
+  - [`scripts/publish-pr-screenshots.sh`](scripts/publish-pr-screenshots.sh) — publishes lightweight static PR screenshots to a single-commit orphan branch (`pr-assets`) from an isolated temporary directory without touching the working tree, and prints ready-to-paste `<img>` Markdown using public/private-compatible `blob/...?raw=true` URLs
+  - [`scripts/validate_repo.py`](scripts/validate_repo.py) — zero-dependency validator for skill frontmatter, `README.md` catalogue sync, `RULES.md` line budget, relative links, whitespace, and script syntax (also run in `.github/workflows/validate.yml`)
+
 ### Minimal `AGENTS.md` hook snippet
 
 ```markdown
@@ -145,12 +162,14 @@ in [`agents/RULES.md`](agents/RULES.md) and the proportional rigor model in
 [`agents/README.md`](agents/README.md), and load skills from `agents/skills/` as needed:
 
 - Development: `agents/skills/project-dev/SKILL.md`
+- Debugging & root-cause analysis: `agents/skills/project-debug/SKILL.md`
 - Testing & verification: `agents/skills/project-testing/SKILL.md`
 - Code review: `agents/skills/project-review/SKILL.md`
 - Multi-phase tasks: `agents/skills/project-task/SKILL.md`
 - Engineering records: `agents/skills/project-records/SKILL.md`
 - Releases: `agents/skills/project-release/SKILL.md`
 - Handoff & resume: `agents/skills/project-handoff/SKILL.md`
+- Onboarding & skill sync: `agents/skills/project-adopt/SKILL.md`
 
 ### Project overrides
 - Version manifests: `<e.g. package.json / Cargo.toml / CMakeLists.txt>`
@@ -164,3 +183,18 @@ in [`agents/RULES.md`](agents/RULES.md) and the proportional rigor model in
 ```markdown
 @AGENTS.md
 ```
+
+---
+
+## Maintaining this repository (anti-bloat rules)
+
+- **Keep `RULES.md` concise.** Always-on rules should stay compact (target ≤ 100 lines;
+  enforced ≤ 120 lines by `scripts/validate_repo.py`). Move multi-step workflows and
+  templates into `skills/` or `templates/`.
+- **Avoid cross-file duplication.** Keep detailed rules in their owning file (verification
+  reporting in `project-testing`, record formats and screenshot rules in `project-records`,
+  root-cause methodology in `project-debug`) and link instead of restating.
+- **Run self-validation before committing:**
+  ```sh
+  python3 scripts/validate_repo.py
+  ```

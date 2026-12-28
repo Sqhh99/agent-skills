@@ -1,0 +1,52 @@
+# Repository Guidelines
+
+`AGENTS.md` is the **single source of truth** for repository-specific rules, architecture,
+build/test commands, and workflow overrides. Tool-specific adapter files (such as
+`CLAUDE.md`) import this file rather than duplicating rules.
+
+## Project structure
+
+- `<src-or-crates-dir>/`: <module layout and dependency / layering boundaries>
+- `<tests-dir>/`: <unit, integration, and UI test organization>
+- `docs/`: <design specs, ADRs, engineering records>
+
+## Build, test, and run
+
+- Build: `<build command>`
+- Full tests: `<full test command>`
+- Single test: `<single test command>`
+- Lint / format / static checks: `<lint and format commands>`
+- Packaging / smoke check (if applicable): `<packaging command>`
+
+Never hardcode or commit machine-specific toolchain paths; pass prefixes via environment
+variables or git-ignored local config.
+
+## Coding style & invariants
+
+- <language, indentation, naming, and error-handling conventions>
+- <layering / ABI / persistence / untrusted-input invariants>
+- <localization / i18n rules and required locales, if applicable>
+
+## Agent workflow, rules, and skills
+
+Follow the always-on rules in [`agents/RULES.md`](agents/RULES.md) and the proportional
+rigor model in [`agents/README.md`](agents/README.md). Load skills from `agents/skills/`
+only when needed:
+
+- Development: `agents/skills/project-dev/SKILL.md`
+- Debugging & root-cause analysis: `agents/skills/project-debug/SKILL.md`
+- Testing & verification: `agents/skills/project-testing/SKILL.md`
+- Code review: `agents/skills/project-review/SKILL.md`
+- Multi-phase tasks: `agents/skills/project-task/SKILL.md`
+- Engineering records: `agents/skills/project-records/SKILL.md`
+- Releases: `agents/skills/project-release/SKILL.md`
+- Handoff & resume: `agents/skills/project-handoff/SKILL.md`
+- Onboarding & skill sync: `agents/skills/project-adopt/SKILL.md`
+
+### Project overrides
+
+- Record language: `<English (default) | Chinese | per-record overrides>`
+- Version manifests: `<e.g. package.json / Cargo.toml / CMakeLists.txt>`
+- Release channels: `<e.g. stable only | stable + preview>`
+- PR screenshot hosting: `<e.g. orphan branch (pr-assets) | upload script | PR UI drag-and-drop | docs/pull-requests/assets/>`
+- Additional PR checklist / record rules: `<none, or repo-specific requirements>`
