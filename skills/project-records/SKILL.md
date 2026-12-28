@@ -95,7 +95,10 @@ Follow the work-sizing tiers from [`agents/README.md`](../../README.md):
    ```
    Keep frontmatter concise.
 4. **Cross-linking.** Link related records using repo-relative paths (`../work-logs/...`,
-   `../adr/...`) so links resolve locally and in hosted Git web views.
+   `../adr/...`) so links resolve locally and in hosted Git web views. When publishing a
+   PR record as a hosted PR/MR description (where relative paths do not resolve), convert
+   relative doc links to full web `blob` URLs (`https://github.com/<owner>/<repo>/blob/<ref>/docs/...`)
+   and image links to `blob/...?raw=true` URLs.
 5. **Honest verification (non-negotiable).**
    - **Never tick a verification checkbox for a command you did not run.** Leave it
      unchecked and state plainly why (environment limitation, not applicable, pending
@@ -173,7 +176,10 @@ Leave any unrun box unchecked and state why, and who needs to run it before merg
 - [ ] AI disclosure: No / Yes (state which parts and how they were verified)
 ```
 
-Keep the PR body and this file aligned.
+Keep the PR body and this file aligned (substituting repo-relative doc and image links
+with full `blob/<ref>/...` and `blob/<ref>/...?raw=true` URLs when posting the hosted PR
+body; never use unauthenticated `raw.githubusercontent.com` URLs, which 404 on private
+repositories—even if older PRs in the repository used them).
 
 ### Optional PR screenshots (static images only)
 
